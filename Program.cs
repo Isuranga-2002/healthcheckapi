@@ -1,3 +1,4 @@
+//Imports
 using System.Text;
 using HealthCheckApi.Data;
 using HealthCheckApi.Services;
@@ -5,14 +6,18 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
+//Variables
 var builder = WebApplication.CreateBuilder(args);
-
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+//Service Registration
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 builder.Services.AddScoped<TokenService>();
+
 builder.Services.AddControllers();
+
 builder.Services.AddHealthChecks();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -34,8 +39,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddHttpClient("UptimeMonitor", client =>
+{
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("HealthCheckApi-UptimeMonitor/1.0");
+});
+
+builder.Services.AddHostedService<UptimeCheckWorker>();
+
+//Builder
 var app = builder.Build();
 
+//Middleware engines
 app.UseAuthentication();
 app.UseAuthorization();
 
