@@ -19,3 +19,26 @@ public record MonitorResponseDto(
     DateTime? LastCheckedAt,
     DateTime CreatedAt
 );
+
+public record CheckResultDto(
+    long Id,
+    int? StatusCode,
+    long ResponseTimeMs,
+    bool IsSuccess,
+    string? ErrorMessage,
+    DateTime CheckedAt
+);
+
+public record MonitorSummaryDto(
+    int MonitorId,
+    string Name,
+    string Url,
+    string CurrentStatus,
+    int PeriodHours,
+    int TotalChecks,
+    int SuccessfulChecks,
+    int FailedChecks,
+    double UptimePercentage,
+    double AverageResponseTimeMs,
+    DateTime? LastCheckedAt
+);
